@@ -14,6 +14,7 @@ export interface DesgloseIva {
 /** Separa el IVA de un precio que ya lo incluye (los precios al consumidor en Guatemala incluyen IVA). */
 export function desglosarIva(totalConIva: number, tasa = TASA_IVA): DesgloseIva {
   validarMonto(totalConIva);
+  validarTasa(tasa);
   const total = redondear(totalConIva);
   const base = redondear(total / (1 + tasa));
   return { base, iva: redondear(total - base), total, tasa };
@@ -22,6 +23,7 @@ export function desglosarIva(totalConIva: number, tasa = TASA_IVA): DesgloseIva 
 /** Agrega el IVA a un monto sin impuesto. */
 export function agregarIva(base: number, tasa = TASA_IVA): DesgloseIva {
   validarMonto(base);
+  validarTasa(tasa);
   const b = redondear(base);
   const iva = redondear(b * tasa);
   return { base: b, iva, total: redondear(b + iva), tasa };
@@ -30,8 +32,9 @@ export function agregarIva(base: number, tasa = TASA_IVA): DesgloseIva {
 /** Formatea un monto como quetzales: 1234.5 → "Q1,234.50". */
 export function formatearQuetzales(monto: number): string {
   validarMonto(monto, true);
-  const negativo = monto < 0;
-  const [entero, dec] = Math.abs(redondear(monto)).toFixed(2).split(".");
+  const redondeado = redondear(monto);
+  const negativo = redondeado < 0; // -0.001 se muestra como "Q0.00", sin signo
+  const [entero, dec] = Math.abs(redondeado).toFixed(2).split(".");
   const conComas = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${negativo ? "-" : ""}Q${conComas}.${dec}`;
 }
@@ -120,6 +123,13 @@ export function montoEnLetras(monto: number, opciones: OpcionesLetras = {}): str
   return opciones.estilo === "oracion"
     ? texto.charAt(0).toUpperCase() + texto.slice(1)
     : texto.toUpperCase();
+}
+
+/** La tasa es una fracción entre 0 y 1 (0.12 = 12%). */
+function validarTasa(tasa: number) {
+  if (typeof tasa !== "number" || !Number.isFinite(tasa) || tasa < 0 || tasa > 1) {
+    throw new RangeError("La tasa debe ser un número entre 0 y 1 (p. ej. 0.12 para 12%)");
+  }
 }
 
 function validarMonto(monto: number, permitirNegativo = false) {

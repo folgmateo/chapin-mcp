@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { crearServidor } from "../dist/index.js";
+import { VERSION } from "../dist/server.js";
+import { readFileSync } from "node:fs";
 
 async function conectar() {
   const [clienteT, servidorT] = InMemoryTransport.createLinkedPair();
@@ -39,4 +41,9 @@ test("llamadas a herramientas por MCP", async () => {
   assert.equal(datos(await client.callTool({ name: "departamentos", arguments: {} })).length, 22);
   assert.equal(datos(await client.callTool({ name: "departamentos", arguments: { buscar: "Sololá" } })).codigo, "07");
   await client.close();
+});
+
+test("VERSION del servidor coincide con package.json", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(VERSION, pkg.version);
 });

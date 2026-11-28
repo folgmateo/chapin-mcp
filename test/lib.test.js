@@ -69,6 +69,17 @@ test("Formato de quetzales", () => {
   assert.equal(formatearQuetzales(0), "Q0.00");
   assert.equal(formatearQuetzales(1000000), "Q1,000,000.00");
   assert.equal(formatearQuetzales(-5), "-Q5.00");
+  assert.equal(formatearQuetzales(-0.001), "Q0.00"); // sin "-Q0.00"
+  assert.equal(formatearQuetzales(0.005), "Q0.01");
+});
+
+test("IVA rechaza tasas inválidas en vez de devolver NaN", () => {
+  for (const tasa of [NaN, Infinity, -0.1, 1.5, "0.12"]) {
+    assert.throws(() => agregarIva(100, tasa), RangeError, String(tasa));
+    assert.throws(() => desglosarIva(100, tasa), RangeError, String(tasa));
+  }
+  assert.equal(agregarIva(100, 0).iva, 0);
+  assert.equal(desglosarIva(100, 1).base, 50);
 });
 
 test("Números en letras", () => {

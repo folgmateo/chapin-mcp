@@ -19,7 +19,11 @@
     "iva",
     "sat",
     "cursor",
-    "ai-agents"
+    "ai-agents",
+    "whatsapp",
+    "quetzales",
+    "facturacion",
+    "chapin"
   ],
   "author": "Mateo Folgar (https://github.com/folgmateo)",
   "license": "MIT",
@@ -45,5 +49,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/folgmateo/chapin-mcp.git"
+  },
+  "homepage": "https://github.com/folgmateo/chapin-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/folgmateo/chapin-mcp/issues"
   }
 }

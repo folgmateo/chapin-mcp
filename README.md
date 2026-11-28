@@ -2,11 +2,78 @@
 
 [![CI](https://github.com/folgmateo/chapin-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/folgmateo/chapin-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
 **Servidor MCP + librería TypeScript con utilidades de Guatemala para agentes de IA.**
 Conectalo a Cursor, Claude, Grok Bot o cualquier cliente MCP y tu agente podrá validar NITs y DPIs, desglosar el IVA, escribir montos en letras para facturas y armar enlaces de WhatsApp con +502, sin inventarse nada.
 
 > *English version below.*
+
+## Quickstart
+
+Requiere Node.js 18 o superior. Aún no está publicado en npm: se instala desde GitHub o desde un clon.
+
+```bash
+git clone https://github.com/folgmateo/chapin-mcp.git
+cd chapin-mcp
+npm install      # instala dependencias y compila (prepare)
+npm test         # 18 pruebas
+node dist/cli.js --help
+```
+
+Después agregá el bloque de **Instalación en Cursor** (abajo) a tu cliente MCP. Si solo querés la librería:
+
+```bash
+npm install github:folgmateo/chapin-mcp
+```
+
+## Ejemplos
+
+**1. Validar un NIT** (librería; el mismo resultado llega por la herramienta `validar_nit`):
+
+```ts
+import { validarNit } from "chapin-mcp";
+
+validarNit("576937-1");
+```
+
+```json
+{
+  "normalizado": "5769371",
+  "consumidorFinal": false,
+  "formateado": "576937-1",
+  "verificadorEsperado": "K",
+  "valido": false,
+  "motivo": "Dígito verificador incorrecto: se esperaba K"
+}
+```
+
+**2. Desglosar el IVA de una factura y escribir el total en letras:**
+
+```ts
+import { desglosarIva, formatearQuetzales, montoEnLetras } from "chapin-mcp";
+
+const { base, iva, total } = desglosarIva(1250.5); // precio al consumidor (IVA incluido)
+console.log(formatearQuetzales(base), formatearQuetzales(iva), formatearQuetzales(total));
+console.log(montoEnLetras(total));
+```
+
+```text
+Q1,116.52 Q133.98 Q1,250.50
+MIL DOSCIENTOS CINCUENTA QUETZALES CON 50/100
+```
+
+**3. Armar un enlace de WhatsApp desde un teléfono escrito a mano:**
+
+```ts
+import { enlaceWhatsApp, normalizarTelefono } from "chapin-mcp";
+
+normalizarTelefono("+502 2222 3333");
+// → { valido: true, e164: "+50222223333", nacional: "2222-3333", tipo: "fijo" }
+
+enlaceWhatsApp("5555-1234", "Hola, quiero una cita");
+// → "https://wa.me/50255551234?text=Hola%2C%20quiero%20una%20cita"
+```
 
 ## ¿Por qué?
 
@@ -50,6 +117,8 @@ Mismo bloque `mcpServers` en el archivo de configuración del cliente. También 
 
 ```bash
 npx -y github:folgmateo/chapin-mcp   # servidor MCP por stdio
+npx -y github:folgmateo/chapin-mcp --help     # uso
+npx -y github:folgmateo/chapin-mcp --version  # versión
 ```
 
 ## Uso como librería
@@ -76,6 +145,8 @@ npm test        # compila con tsc y corre los tests (node:test), incluida una pr
 npm start       # levanta el servidor por stdio
 ```
 
+Para contribuir, mirá [CONTRIBUTING.md](CONTRIBUTING.md) y el [ROADMAP.md](ROADMAP.md).
+
 ## Notas
 
 - Las validaciones son **matemáticas/de formato**: confirman que un NIT o CUI *puede* existir, no que esté registrado en la SAT o el RENAP.
@@ -89,6 +160,33 @@ npm start       # levanta el servidor por stdio
 **MCP server + TypeScript library with Guatemala-specific utilities for AI agents.** Plug it into Cursor, Claude, Grok Bot or any MCP client so your agent can validate Guatemalan tax IDs (NIT) and national IDs (DPI/CUI), split 12% VAT (IVA), write amounts in Spanish words for invoices and checks, normalize +502 phone numbers into WhatsApp links, and look up the 22 departments.
 
 **Tools:** `validar_nit`, `validar_cui`, `calcular_iva`, `monto_en_letras`, `telefono_whatsapp`, `departamentos`.
+
+### Quickstart
+
+Requires Node.js 18 or newer. Not published on npm yet: install from GitHub or from a clone.
+
+```bash
+git clone https://github.com/folgmateo/chapin-mcp.git
+cd chapin-mcp
+npm install      # installs dependencies and builds (prepare)
+npm test         # 18 tests
+node dist/cli.js --help
+```
+
+Then add the **Cursor setup** block below to your MCP client. For library use only: `npm install github:folgmateo/chapin-mcp`.
+
+**Examples** (same code and output as the Spanish examples above):
+
+```ts
+import { validarNit, desglosarIva, formatearQuetzales, montoEnLetras } from "chapin-mcp";
+
+validarNit("576937-1").valido;  // false (expected verifier: K)
+
+const { base, iva, total } = desglosarIva(1250.5); // VAT-inclusive price
+formatearQuetzales(base);       // "Q1,116.52"
+formatearQuetzales(iva);        // "Q133.98"
+montoEnLetras(total);           // "MIL DOSCIENTOS CINCUENTA QUETZALES CON 50/100"
+```
 
 **Cursor setup** (`.cursor/mcp.json`):
 
