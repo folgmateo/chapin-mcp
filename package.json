@@ -1,0 +1,49 @@
+{
+  "name": "chapin-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP y librería con utilidades de Guatemala para agentes de IA: NIT, DPI/CUI, IVA, monto en letras, teléfonos +502 y departamentos.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js",
+    "start": "node dist/cli.js",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "guatemala",
+    "nit",
+    "dpi",
+    "cui",
+    "iva",
+    "sat",
+    "cursor",
+    "ai-agents"
+  ],
+  "author": "Mateo Folgar (https://github.com/folgmateo)",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "types": "dist/index.d.ts",
+  "bin": {
+    "chapin-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/folgmateo/chapin-mcp.git"
+  }
+}
